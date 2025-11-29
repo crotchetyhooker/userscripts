@@ -1,0 +1,153 @@
+// ==UserScript==
+// @name         Neopets Round Table Poker
+// @namespace    http://tampermonkey.net/
+// @version      2025-10-13
+// @description  Neopets test script
+// @author       Kleio
+// @match        http*://www.neopets.com/games/draw_poker/round_table_pokers.phtml*
+// @icon         https://www.neopets.com//favicon.ico
+// @grant        none
+// ==/UserScript==
+
+(function() {
+    'use strict';
+
+    const outputBox = document.createElement('div');
+    outputBox.id = "myoutputbox";
+    outputBox.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        width: 300px;
+        max-height: 40vh;
+        overflow-y: auto;
+        background: white;
+        color: #000;
+        padding: 10px;
+        border-radius: 8px;
+        border-color: #009933;
+        border-width: 4px;
+        border-style: solid;
+        font-family: verdana;
+        z-index: 999999;
+        white-space: pre-wrap;
+    `;
+
+
+    document.body.appendChild(outputBox);
+
+    function logToBox(message) {
+        const toAdd = message + "\n";
+        outputBox.textContent += toAdd;
+        localStorage.setItem(STORAGE_KEY, outputBox.textContent);
+    }
+
+        const STORAGE_KEY = "my_userscript_output";
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+        outputBox.textContent = saved;
+    }
+
+    const header = document.createElement('boxheader');
+header.textContent = "Round Table Poker Notes";
+header.style.cssText = `
+    background:black; color:white; border:none; padding:4px 8px; font-size: 12px;
+    margin-bottom:8px; cursor:pointer; border-radius:4px; margin-right: 50px; margin-left: 50px;
+
+`;
+
+
+    let html = document.body.innerHTML;
+
+   const discard = "discard"
+
+    const kal = document.querySelector("#content > table > tbody > tr > td.content > div.contentModule.phpGamesPortalView > div > div:nth-child(2) > table:nth-child(3) > tbody > tr:nth-child(2) > td > table > tbody > tr:nth-child(4) > td:nth-child(2) > font > b:nth-child(2)")?.textContent.trim();
+    const kaldiscard = "Kalandra</b> discarded ";
+    const turn = "turn";
+    if (html.includes(kaldiscard)&&html.includes(turn)) {
+    logToBox("Kalandra discarded " + kal);
+    }
+
+    const chortle = document.querySelector("#content > table > tbody > tr > td.content > div.contentModule.phpGamesPortalView > div > div:nth-child(2) > table:nth-child(3) > tbody > tr:nth-child(2) > td > table > tbody > tr:nth-child(4) > td:nth-child(2) > font > b:nth-child(2)")?.textContent.trim();
+    const chortlediscard = "Chortle</b> discarded ";
+    if (html.includes(chortlediscard)&&html.includes(turn)) {
+    logToBox("Chortle discarded " + chortle);
+    }
+
+    const nigel = document.querySelector("#content > table > tbody > tr > td.content > div.contentModule.phpGamesPortalView > div > div:nth-child(2) > table:nth-child(3) > tbody > tr:nth-child(2) > td > table > tbody > tr:nth-child(4) > td:nth-child(2) > font > b:nth-child(2)")?.textContent.trim();
+    const nigeldiscard = "II</b> discarded ";
+    if (html.includes(nigeldiscard)&&html.includes(turn)) {
+    logToBox("Nigel discarded " + nigel);
+    }
+
+    const lazarr = document.querySelector("#content > table > tbody > tr > td.content > div.contentModule.phpGamesPortalView > div > div:nth-child(2) > table:nth-child(3) > tbody > tr:nth-child(2) > td > table > tbody > tr:nth-child(4) > td:nth-child(2) > font > b:nth-child(2)")?.textContent.trim();
+    const lazarrdiscard = "Lazarr</b> discarded ";
+    if (html.includes(lazarrdiscard)&&html.includes(turn)) {
+    logToBox("Lazarr discarded " + lazarr);
+    }
+
+            const done = "Everyone is done";
+            const happyDraik = "draik_happy.gif";
+    if (html.includes(happyDraik)&&html.includes(done)) {
+        logToBox("Lazarr is happy in the second instance.");
+    }
+const happyIxi = "ixi_happy.gif";
+    if (html.includes(happyIxi)&&html.includes(done)) {
+        logToBox("Chortle is happy in the second instance.");
+    }
+const happyMeerca = "meerca_happy.gif";
+    if (html.includes(happyMeerca)&&html.includes(done)) {
+        logToBox("Nigel is happy in the second instance.");
+    }
+const happyKau = "kau_happy.gif";
+    if (html.includes(happyKau)&&html.includes(done)) {
+        logToBox("Kalandra is happy in the second instance.");
+
+    }
+
+            function clearLog() {outputBox.textContent = "";
+                        localStorage.removeItem(STORAGE_KEY);} //Clear logbox after each round
+    const each = "Each player antes";
+    const end = "deal";
+    if (html.includes(each)||html.includes(end)){
+        clearLog();
+    }
+
+    const ante = "ante";
+
+    if (html.includes(happyDraik)&&html.includes(ante)) {
+        logToBox("Lazarr is happy in the first instance.");
+    }
+
+
+    if (html.includes(happyIxi)&&html.includes(ante)) {
+        logToBox("Chortle is happy in the first instance.");
+    }
+
+
+    if (html.includes(happyMeerca)&&html.includes(ante)) {
+        logToBox("Nigel is happy in the first instance.");
+    }
+
+    if (html.includes(happyKau)&&html.includes(ante)) {
+        logToBox("Kalandra is happy in the first instance.");
+
+    }
+
+const btn = document.createElement('button');
+btn.textContent = "Clear Notes";
+btn.style.cssText = `
+    background:#c00; color:white; border:none; padding:4px 8px; font-size: 10px;
+    margin-bottom:8px; cursor:pointer; border-radius:4px; margin-right: 100px; margin-left: 100px; margin-top: 10px;
+
+`;
+btn.onclick = () => {
+    outputBox.textContent = "";
+    localStorage.removeItem(STORAGE_KEY);
+};
+outputBox.prepend(header, btn);
+
+
+})();
+
